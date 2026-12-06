@@ -192,6 +192,16 @@ const NAMEN = ['Lucratious', 'Maddog', 'Jackyboy', 'Army'];
 const FARBEN = { Lucratious: '#f5b544', Maddog: '#ff6b6b', Jackyboy: '#5fb3ff', Army: '#6ee7a8' };
 const REAKTIONEN = [['daumen', '👍'], ['feuer', '🔥'], ['lach', '😂'], ['krone', '👑']];
 const ERSTES_JAHR = 2026;
+
+// Stand von vor der Website: zählt zur Jahressumme, nicht zu Tagesrekord, Woche oder Monat
+const UEBERTRAG = {
+  2026: {
+    Lucratious: { anzahl: 1199, letzte: '2026-12-06' },
+    Maddog:     { anzahl: 800,  letzte: '2026-12-05' },
+    Army:       { anzahl: 350,  letzte: '2026-11-29' },
+    Jackyboy:   { anzahl: 316,  letzte: '2026-11-26' }
+  }
+};
 const UNDO_MINUTEN = 15;   // muss zu den Firestore-Regeln passen
 const FEED_TAGE = 7;
 
@@ -363,12 +373,16 @@ function demoStore() {
 
 // ===== Auswertung =====
 function summen(tage) {
-  const pro = Object.fromEntries(NAMEN.map(n => [n, 0])); let gesamt = 0;
+  const ue = UEBERTRAG[state.jahr] || {};
+  const pro = Object.fromEntries(NAMEN.map(n => [n, ue[n]?.anzahl || 0]));
+  let gesamt = Object.values(pro).reduce((a, b) => a + b, 0);
   for (const k in tage) for (const n of NAMEN) { const c = Math.max(0, tage[k][n] || 0); pro[n] += c; gesamt += c; }
   return { pro, gesamt };
 }
 function meldetage(tage, name) {
-  return Object.keys(tage).filter(k => (tage[k][name] || 0) > 0).sort();
+  const t = new Set(Object.keys(tage).filter(k => (tage[k][name] || 0) > 0));
+  const l = UEBERTRAG[state.jahr]?.[name]?.letzte; if (l) t.add(l);
+  return [...t].sort();
 }
 function spitze(werte) {   // { Name: Wert } -> { namen, wert }
   const max = Math.max(...Object.values(werte));
@@ -447,7 +461,8 @@ function verstopfungsText(name) {
 function renderKC() {
   const { pro, gesamt } = summen(state.tage);
   $('#total').textContent = zahl(gesamt);
-  $('#totalUnter').textContent = `KC im Jahr ${state.jahr}`;
+  const ue = Object.values(UEBERTRAG[state.jahr] || {}).reduce((a, b) => a + b.anzahl, 0);
+  $('#totalUnter').textContent = `KC im Jahr ${state.jahr}` + (ue ? ` · inkl. ${zahl(ue)} Übertrag` : '');
   const aktuell = state.jahr === heuteJahr;
   $('#knoepfe').innerHTML = aktuell ? NAMEN.map(n =>
     `<button class="knopf" style="--c:${FARBEN[n]}" data-a="melden" data-n="${n}"><span class="nm">${esc(n)}</span><span class="plus">+1 KC melden</span></button>`).join('')
