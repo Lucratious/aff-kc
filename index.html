@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AFF KC">
+<title>Der AFF KC</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e0f12'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-weight='900' font-size='28' fill='%23f5b544' text-anchor='middle'%3EKC%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="touchIcon" href="">
+<style>
+  :root{
+    --bg:#0e0f12; --card:#16181d; --card2:#1d2027; --line:#2a2e37;
+    --text:#eceef2; --muted:#8b919c; --accent:#f5b544; --accent2:#ff7a45;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+  body{padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom))}
+  .wrap{max-width:600px;margin:0 auto;padding:0 16px}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  input{font:inherit}
+
+  /* Kopf */
+  header{padding:28px 0 12px;text-align:center;position:relative}
+  .logo{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;
+    background:linear-gradient(140deg,#2a2112,#16181d);border:1px solid #3a2f18;color:var(--accent);
+    font-weight:900;font-size:22px;letter-spacing:.5px;box-shadow:0 8px 30px rgba(245,181,68,.15)}
+  h1{margin:12px 0 4px;font-size:30px;font-weight:900;letter-spacing:-.5px}
+  h1 span{color:var(--accent)}
+  .jahrnav{display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+  .jahrnav button{width:28px;height:28px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--text)}
+  .jahrnav button:disabled{opacity:.3;cursor:default}
+  .ich{position:absolute;right:0;top:20px;font-size:12px;color:var(--muted);background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+  .ich b{color:var(--text)}
+  .banner{margin:10px 0;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.4}
+  .banner.demo{background:#1f1a10;border:1px solid #4a3a17;color:#f2d38f}
+  .banner.fehler{background:#2a1414;border:1px solid #5a2222;color:#ffb3b3}
+
+  /* Abschnitte */
+  section{margin-top:22px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);margin:0 0 10px;font-weight:700;
+    display:flex;align-items:center;gap:8px}
+  h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+
+  /* Aktivitäten */
+  .feed{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto;scrollbar-width:thin}
+  .tagtrenner{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:10px 2px 4px}
+  .tagtrenner:first-child{padding-top:0}
+  .ev{padding:10px 2px;border-bottom:1px solid var(--line)}
+  .ev:last-child{border-bottom:0}
+  .ev-main{display:flex;align-items:center;gap:8px;font-size:15px}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .zeit{margin-left:auto;color:var(--muted);font-size:12px;flex:none}
+  .ev-akt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 17px}
+  .chip{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+  .chip.an{border-color:var(--accent);color:var(--text);background:#2a2214}
+  .chip .n{margin-left:3px}
+  .hattrick{background:linear-gradient(90deg,rgba(245,181,68,.16),rgba(245,181,68,0));border-radius:12px;
+    padding:10px 10px;margin:6px 0;border:1px solid #4a3a17;font-size:15px}
+  .kom{margin:8px 0 2px 17px;padding:10px;background:var(--card2);border-radius:12px}
+  .kom p{margin:0 0 6px;font-size:14px;line-height:1.35}
+  .kom p small{color:var(--muted)}
+  .kom form{display:flex;gap:6px;margin-top:6px}
+  .kom input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--text)}
+  .kom button{background:var(--accent);color:#1a1408;font-weight:700;border-radius:10px;padding:0 12px}
+  .leer{color:var(--muted);font-size:14px;text-align:center;padding:14px 0}
+
+  /* Der KC */
+  .total{text-align:center;padding:6px 0 14px}
+  .total .zahl{font-size:56px;font-weight:900;letter-spacing:-2px;line-height:1;
+    background:linear-gradient(180deg,#ffd27a,#f5b544 60%,#e08a2c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .total .unter{color:var(--muted);font-size:14px;margin-top:4px}
+  .knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .knopf{position:relative;border-radius:16px;padding:18px 10px;background:var(--card2);border:1px solid var(--line);
+    text-align:center;transition:transform .08s ease, border-color .2s;overflow:visible}
+  .knopf:active{transform:scale(.96)}
+  .knopf .nm{font-weight:800;font-size:17px}
+  .knopf .plus{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+  .knopf::before{content:"";position:absolute;left:14px;right:14px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--c)}
+  .knopf.puls{animation:puls .5s ease}
+  @keyframes puls{0%{box-shadow:0 0 0 0 var(--c)}100%{box-shadow:0 0 0 14px transparent}}
+  .flieg{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-weight:900;color:var(--c);pointer-events:none;
+    animation:flieg .9s ease-out forwards}
+  @keyframes flieg{to{transform:translate(-50%,-46px);opacity:0}}
+  .undo{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;
+    background:var(--card2);border:1px dashed var(--line);font-size:13px;color:var(--muted)}
+  .undo button{margin-left:auto;color:var(--accent);font-weight:700}
+  .rang{list-style:none;margin:16px 0 0;padding:0}
+  .rang li{padding:10px 0;border-top:1px solid var(--line)}
+  .rang .zeile{display:flex;align-items:baseline;gap:8px}
+  .rang .platz{width:26px;font-size:18px;text-align:center}
+  .rang .nm{font-weight:800}
+  .rang .wert{margin-left:auto;font-weight:800}
+  .rang .proz{color:var(--muted);font-size:12px;width:44px;text-align:right}
+  .balken{height:6px;background:var(--card2);border-radius:3px;margin:6px 0 0 34px;overflow:hidden}
+  .balken i{display:block;height:100%;border-radius:3px;background:var(--c);transition:width .5s ease}
+  .verst{margin:6px 0 0 34px;font-size:13px;color:var(--muted)}
+  .verst.lang{color:#ff9d7a}
+
+  /* Bestleistungen */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .best{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+  .best .t{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .best .w{font-weight:800;font-size:16px;line-height:1.2}
+  .best .v{font-size:12px;color:var(--muted);margin-top:4px}
+  .best.gross{grid-column:1 / -1}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin:30px 0 0}
+
+  /* Toast + Dialog */
+  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,140%);
+    background:#22252d;border:1px solid var(--accent);color:var(--text);padding:12px 16px;border-radius:14px;
+    max-width:calc(100% - 32px);width:max-content;font-weight:700;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);
+    transition:transform .35s cubic-bezier(.2,1.4,.4,1);z-index:20}
+  .toast.zeigen{transform:translate(-50%,0)}
+  .dialog{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+  .dialog.offen{display:flex}
+  .dialog .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:340px;text-align:center}
+  .dialog h3{margin:0 0 4px}
+  .dialog p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .dialog .wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .dialog .wahl button{padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="ich" id="ichBtn" data-a="ich"></button>
+    <div class="logo">KC</div>
+    <h1>Der <span>AFF</span> KC</h1>
+    <div class="jahrnav">
+      <button data-a="jahr" data-d="-1" id="jahrZurueck" aria-label="Vorjahr">‹</button>
+      <span id="jahrLabel"></span>
+      <button data-a="jahr" data-d="1" id="jahrVor" aria-label="Nächstes Jahr">›</button>
+    </div>
+    <div id="banner"></div>
+  </header>
+
+  <section>
+    <h2>Letzte Aktivitäten</h2>
+    <div class="card"><ul class="feed" id="feed"></ul></div>
+  </section>
+
+  <section>
+    <h2>Der KC</h2>
+    <div class="card">
+      <div class="total"><div class="zahl" id="total">0</div><div class="unter" id="totalUnter"></div></div>
+      <div class="knoepfe" id="knoepfe"></div>
+      <div id="undo"></div>
+      <ul class="rang" id="rang"></ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Bestleistungen</h2>
+    <div class="grid" id="best"></div>
+  </section>
+
+  <footer>Der AFF KC · Jeder Klick zählt.</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="dialog" id="dialog">
+  <div class="box">
+    <h3>Wer bist du?</h3>
+    <p>Damit alle sehen, wer reagiert und kommentiert. Wird nur auf diesem Gerät gespeichert.</p>
+    <div class="wahl" id="wahl"></div>
+  </div>
+</div>
+
+<script type="module">
+// ===== Einstellungen =====
+// Hier den firebaseConfig-Block aus der Firebase-Konsole einsetzen (statt null).
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDmX9OjObE93ERhf_WvMwTLpRhcWepclCM",
+  authDomain: "der-aff-kc.firebaseapp.com",
+  projectId: "der-aff-kc",
+  storageBucket: "der-aff-kc.firebasestorage.app",
+  messagingSenderId: "272349093372",
+  appId: "1:272349093372:web:4f5521ee0ab98396d3a679"
+};
+
+const NAMEN = ['Lucratious', 'Maddog', 'Jackyboy', 'Army'];
+const FARBEN = { Lucratious: '#f5b544', Maddog: '#ff6b6b', Jackyboy: '#5fb3ff', Army: '#6ee7a8' };
+const REAKTIONEN = [['daumen', '👍'], ['feuer', '🔥'], ['lach', '😂'], ['krone', '👑']];
+const ERSTES_JAHR = 2026;
+const UNDO_MINUTEN = 15;   // muss zu den Firestore-Regeln passen
+const FEED_TAGE = 7;
+
+const SPRUECHE = [
+  'Sauber geliefert, {name}!',
+  'Eingetragen und für die Ewigkeit gesichert.',
+  'Legende. Einfach Legende.',
+  'Die Statistik verneigt sich vor dir, {name}.',
+  'Andere reden, {name} liefert.',
+  'Läuft bei dir, {name}!',
+  'Ein KC für die Geschichtsbücher.',
+  'Maschine! Und wieder einer.',
+  '{name} ist heute verstopfungsfrei. Glückwunsch!',
+  'Weltklasse-Meldung!',
+  'Der AFF ist stolz auf dich, {name}.',
+  'Pflichtbewusst wie immer.',
+  'Die Konkurrenz zittert.',
+  'Ein Klick wie aus dem Lehrbuch.',
+  '{name} macht Ernst.',
+  'Profi-Arbeit. Respekt!'
+];
+const HATTRICK_SPRUECHE = [
+  'HATTRICK! {name} ist nicht zu stoppen.',
+  'Drei am Stück! {name} schreibt Geschichte.',
+  'Hattrick für {name}! Die Kurve tobt.'
+];
+const COMEBACK_SPRUCH = 'Endlich, {name}! Nach {tage} Tagen ist der Knoten geplatzt.';
+
+// ===== Hilfsfunktionen =====
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const keyUTC = k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const diffTage = (a, b) => Math.round((keyUTC(a) - keyUTC(b)) / 864e5);
+const plusTage = (k, n) => { const t = new Date(keyUTC(k) + n * 864e5); return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`; };
+const zahl = n => n.toLocaleString('de-DE');
+const datumKurz = k => { const [, m, d] = k.split('-'); return `${d}.${m}.`; };
+const WOCHENTAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const zufall = a => a[Math.floor(Math.random() * a.length)];
+const fuell = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const uhr = ms => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const minutenAmTag = ms => { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes(); };
+
+const mem = {};
+const speicher = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] ?? null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+};
+
+// ===== Zustand =====
+const heuteJahr = new Date().getFullYear();
+const state = {
+  jahr: heuteJahr,
+  tage: {},          // { 'JJJJ-MM-TT': { Name: Anzahl } }
+  feed: [],          // Meldungen der letzten Tage, neueste zuerst
+  ich: speicher.get('aff-kc-ich'),
+  offen: new Set(),  // Meldungen mit geöffneten Kommentaren
+  demo: false,
+  fehler: null
+};
+let store, abJahr = null, nachWahl = null;
+
+// ===== Datenquelle: Firebase =====
+async function firebaseStore(cfg) {
+  const V = '10.12.2';
+  const appMod = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const f = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const db = f.getFirestore(appMod.initializeApp(cfg));
+  const fehler = e => { console.error(e); state.fehler = 'Keine Verbindung zur Datenbank. Bitte später nochmal laden.'; render(); };
+  return {
+    subJahr(jahr, cb) {
+      return f.onSnapshot(f.doc(db, 'jahre', String(jahr)), s => cb((s.exists() && s.data().tage) || {}), fehler);
+    },
+    subFeed(cb) {
+      const seit = f.Timestamp.fromMillis(Date.now() - (FEED_TAGE + 1) * 864e5);
+      const q = f.query(f.collection(db, 'meldungen'), f.where('ts', '>=', seit), f.orderBy('ts', 'desc'), f.limit(150));
+      return f.onSnapshot(q, s => cb(s.docs.map(d => {
+        const x = d.data({ serverTimestamps: 'estimate' });
+        return { id: d.id, name: x.name, tag: x.tag, ts: x.ts ? x.ts.toMillis() : Date.now(),
+                 reaktionen: x.reaktionen || {}, kommentare: x.kommentare || [] };
+      })), fehler);
+    },
+    async melden(name) {
+      const tag = dayKey(new Date());
+      const ref = f.doc(f.collection(db, 'meldungen'));
+      const b = f.writeBatch(db);
+      b.set(ref, { name, tag, ts: f.serverTimestamp(), reaktionen: {}, kommentare: [] });
+      b.set(f.doc(db, 'jahre', tag.slice(0, 4)), { tage: { [tag]: { [name]: f.increment(1) } } }, { merge: true });
+      await b.commit();
+      return { id: ref.id, name, tag, ts: Date.now() };
+    },
+    async zuruecknehmen(m) {
+      const b = f.writeBatch(db);
+      b.delete(f.doc(db, 'meldungen', m.id));
+      b.set(f.doc(db, 'jahre', m.tag.slice(0, 4)), { tage: { [m.tag]: { [m.name]: f.increment(-1) } } }, { merge: true });
+      await b.commit();
+    },
+    async reagieren(id, key, wer, an) {
+      await f.updateDoc(f.doc(db, 'meldungen', id), new f.FieldPath('reaktionen', key), an ? f.arrayUnion(wer) : f.arrayRemove(wer));
+    },
+    async kommentieren(id, wer, text) {
+      await f.updateDoc(f.doc(db, 'meldungen', id), { kommentare: f.arrayUnion({ von: wer, text, ts: Date.now() }) });
+    }
+  };
+}
+
+// ===== Datenquelle: Vorschau mit Beispieldaten =====
+function demoStore() {
+  const tage = {}; let feed = []; let n = 0;
+  const hoerer = { jahr: [], feed: [] };
+  let s = 11; const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  const jetzt = new Date(); const heute = dayKey(jetzt);
+  const wahrsch = [0.8, 0.65, 0.5, 0.7], maxpro = [3, 2, 2, 3];
+  for (let d = new Date(jetzt.getFullYear(), 0, 1); dayKey(d) <= heute; d.setDate(d.getDate() + 1)) {
+    const k = dayKey(d), alt = diffTage(heute, k);
+    NAMEN.forEach((name, i) => {
+      if (name === 'Jackyboy' && alt < 13) return;            // zeigt die Verstopfungs-Anzeige
+      if (alt === 0) return;                                  // heute kommt der Hattrick unten dazu
+      const c = rnd() < wahrsch[i] ? 1 + Math.floor(rnd() * maxpro[i]) : 0;
+      if (!c) return;
+      (tage[k] ||= {})[name] = c;
+      if (alt <= FEED_TAGE) for (let j = 0; j < c; j++) {
+        const t = new Date(d); t.setHours(6 + Math.floor(rnd() * 16), Math.floor(rnd() * 60), 0, 0);
+        feed.push({ id: 'd' + (n++), name, tag: k, ts: t.getTime(), reaktionen: {}, kommentare: [] });
+      }
+    });
+  }
+  [55, 35, 12].forEach(min => {
+    const t = Math.max(new Date(jetzt).setHours(0, 1, 0, 0), Date.now() - min * 60000);
+    (tage[heute] ||= {}).Army = (tage[heute].Army || 0) + 1;
+    feed.push({ id: 'd' + (n++), name: 'Army', tag: heute, ts: t, reaktionen: {}, kommentare: [] });
+  });
+  feed.sort((a, b) => b.ts - a.ts);
+  feed[0].reaktionen = { feuer: ['Maddog', 'Lucratious'], krone: ['Jackyboy'] };
+  feed[0].kommentare = [{ von: 'Maddog', text: 'Der hört ja gar nicht mehr auf', ts: Date.now() - 5 * 60000 }];
+  feed[3] && (feed[3].reaktionen = { lach: ['Army'] });
+
+  const kopie = () => JSON.parse(JSON.stringify(tage));
+  const sendeJahr = () => hoerer.jahr.forEach(h => h.cb(h.jahr === jetzt.getFullYear() ? kopie() : {}));
+  const sendeFeed = () => hoerer.feed.forEach(cb => cb(JSON.parse(JSON.stringify(feed))));
+  const warte = () => new Promise(r => setTimeout(r, 120));
+  return {
+    subJahr(jahr, cb) { const h = { jahr, cb }; hoerer.jahr.push(h); setTimeout(() => cb(jahr === jetzt.getFullYear() ? kopie() : {}), 0);
+      return () => { hoerer.jahr = hoerer.jahr.filter(x => x !== h); }; },
+    subFeed(cb) { hoerer.feed.push(cb); setTimeout(() => cb(JSON.parse(JSON.stringify(feed))), 0); return () => {}; },
+    async melden(name) {
+      await warte(); const tag = dayKey(new Date());
+      const m = { id: 'd' + (n++), name, tag, ts: Date.now(), reaktionen: {}, kommentare: [] };
+      feed.unshift(m); (tage[tag] ||= {})[name] = (tage[tag][name] || 0) + 1;
+      sendeJahr(); sendeFeed(); return { id: m.id, name, tag, ts: m.ts };
+    },
+    async zuruecknehmen(m) {
+      await warte(); feed = feed.filter(x => x.id !== m.id);
+      if (tage[m.tag]?.[m.name]) tage[m.tag][m.name]--;
+      sendeJahr(); sendeFeed();
+    },
+    async reagieren(id, key, wer, an) {
+      await warte(); const m = feed.find(x => x.id === id); if (!m) return;
+      const l = new Set(m.reaktionen[key] || []); an ? l.add(wer) : l.delete(wer); m.reaktionen[key] = [...l]; sendeFeed();
+    },
+    async kommentieren(id, wer, text) {
+      await warte(); const m = feed.find(x => x.id === id); if (!m) return;
+      m.kommentare.push({ von: wer, text, ts: Date.now() }); sendeFeed();
+    }
+  };
+}
+
+// ===== Auswertung =====
+function summen(tage) {
+  const pro = Object.fromEntries(NAMEN.map(n => [n, 0])); let gesamt = 0;
+  for (const k in tage) for (const n of NAMEN) { const c = Math.max(0, tage[k][n] || 0); pro[n] += c; gesamt += c; }
+  return { pro, gesamt };
+}
+function meldetage(tage, name) {
+  return Object.keys(tage).filter(k => (tage[k][name] || 0) > 0).sort();
+}
+function spitze(werte) {   // { Name: Wert } -> { namen, wert }
+  const max = Math.max(...Object.values(werte));
+  if (!isFinite(max) || max <= 0) return { namen: [], wert: 0 };
+  return { namen: Object.keys(werte).filter(n => werte[n] === max), wert: max };
+}
+function hattrickIds(feed) {   // Meldung, mit der jemand 3, 6, 9 ... am Stück erreicht
+  const ids = new Set(); let lauf = 0, letzter = null;
+  [...feed].sort((a, b) => a.ts - b.ts).forEach(m => {
+    lauf = m.name === letzter ? lauf + 1 : 1; letzter = m.name;
+    if (lauf % 3 === 0) ids.add(m.id);
+  });
+  return ids;
+}
+function nameHtml(n) { return `<b style="color:${FARBEN[n] || 'inherit'}">${esc(n)}</b>`; }
+function namenListe(l) { return l.map(nameHtml).join(' &amp; '); }
+
+// ===== Darstellung =====
+function render() { renderKopf(); renderFeed(); renderKC(); renderBest(); }
+
+function renderKopf() {
+  $('#jahrLabel').textContent = state.jahr;
+  $('#jahrZurueck').disabled = state.jahr <= ERSTES_JAHR;
+  $('#jahrVor').disabled = state.jahr >= heuteJahr;
+  $('#ichBtn').innerHTML = state.ich ? `Du bist <b>${esc(state.ich)}</b>` : 'Wer bist du?';
+  let b = '';
+  if (state.demo) b += '<div class="banner demo">Vorschau mit Beispieldaten. Hier wird noch nichts gespeichert.</div>';
+  if (state.fehler) b += `<div class="banner fehler">${esc(state.fehler)}</div>`;
+  $('#banner').innerHTML = b;
+}
+
+function renderFeed() {
+  const el = $('#feed');
+  // Eingaben in offenen Kommentarfeldern über das Neuzeichnen retten
+  const entwuerfe = {}; let fokus = null;
+  el.querySelectorAll('input[data-id]').forEach(i => { entwuerfe[i.dataset.id] = i.value; if (document.activeElement === i) fokus = i.dataset.id; });
+  const grenze = Date.now() - FEED_TAGE * 864e5;
+  const liste = state.feed.filter(m => m.ts >= grenze);
+  if (!liste.length) { el.innerHTML = '<li class="leer">In den letzten 7 Tagen hat noch niemand gemeldet.</li>'; return; }
+  const ht = hattrickIds(state.feed);
+  const heute = dayKey(new Date()), gestern = plusTage(heute, -1);
+  let html = '', letzterTag = null;
+  for (const m of liste) {
+    const tag = dayKey(new Date(m.ts));
+    if (tag !== letzterTag) {
+      const lbl = tag === heute ? 'Heute' : tag === gestern ? 'Gestern' : `${WOCHENTAGE[new Date(m.ts).getDay()]}, ${datumKurz(tag)}`;
+      html += `<li class="tagtrenner">${lbl}</li>`; letzterTag = tag;
+    }
+    if (ht.has(m.id)) html += `<li class="hattrick">🎩 ${nameHtml(m.name)} hat einen Hattrick erzielt.</li>`;
+    const reakt = REAKTIONEN.map(([k, e]) => {
+      const wer = m.reaktionen[k] || []; const an = state.ich && wer.includes(state.ich);
+      return `<button class="chip${an ? ' an' : ''}" data-a="reakt" data-id="${m.id}" data-k="${k}" title="${esc(wer.join(', ') || 'Noch niemand')}">${e}${wer.length ? `<span class="n">${wer.length}</span>` : ''}</button>`;
+    }).join('');
+    const offen = state.offen.has(m.id);
+    const kom = offen ? `<div class="kom">${m.kommentare.map(k =>
+        `<p>${nameHtml(k.von)}: ${esc(k.text)} <small>${uhr(k.ts)}</small></p>`).join('') || '<p><small>Noch keine Kommentare.</small></p>'}
+        <form data-id="${m.id}"><input data-id="${m.id}" maxlength="200" placeholder="${state.ich ? 'Kommentar als ' + esc(state.ich) + ' …' : 'Kommentar …'}"><button>Senden</button></form></div>` : '';
+    html += `<li class="ev"><div class="ev-main"><span class="dot" style="background:${FARBEN[m.name]}"></span>
+      <span>${nameHtml(m.name)} hat einen KC gemeldet</span><span class="zeit">${uhr(m.ts)}</span></div>
+      <div class="ev-akt">${reakt}<button class="chip${offen ? ' an' : ''}" data-a="kom" data-id="${m.id}">💬${m.kommentare.length ? `<span class="n">${m.kommentare.length}</span>` : ''}</button></div>${kom}</li>`;
+  }
+  el.innerHTML = html;
+  for (const id in entwuerfe) { const i = el.querySelector(`input[data-id="${id}"]`); if (i) i.value = entwuerfe[id]; }
+  if (fokus) el.querySelector(`input[data-id="${fokus}"]`)?.focus();
+}
+
+function verstopfungsText(name) {
+  const t = meldetage(state.tage, name);
+  if (state.jahr !== heuteJahr) return { text: t.length ? `Letzte Meldung am ${datumKurz(t[t.length - 1])}` : 'Keine Meldung in diesem Jahr', lang: false };
+  if (!t.length) return { text: `${name} hat seit Jahresbeginn Verstopfungen`, lang: true };
+  const d = diffTage(dayKey(new Date()), t[t.length - 1]);
+  if (d === 0) return { text: `${name} ist heute verstopfungsfrei`, lang: false };
+  return { text: `${name} hat seit ${d} ${d === 1 ? 'Tag' : 'Tagen'} Verstopfungen`, lang: d >= 3 };
+}
+
+function renderKC() {
+  const { pro, gesamt } = summen(state.tage);
+  $('#total').textContent = zahl(gesamt);
+  $('#totalUnter').textContent = `KC im Jahr ${state.jahr}`;
+  const aktuell = state.jahr === heuteJahr;
+  $('#knoepfe').innerHTML = aktuell ? NAMEN.map(n =>
+    `<button class="knopf" style="--c:${FARBEN[n]}" data-a="melden" data-n="${n}"><span class="nm">${esc(n)}</span><span class="plus">+1 KC melden</span></button>`).join('')
+    : '<div class="leer" style="grid-column:1/-1">Archiv. Melden geht nur im aktuellen Jahr.</div>';
+  renderUndo();
+  const sortiert = [...NAMEN].sort((a, b) => pro[b] - pro[a]);
+  const medaille = ['🥇', '🥈', '🥉', '4.'];
+  let platz = 0;
+  $('#rang').innerHTML = sortiert.map((n, i) => {
+    if (i === 0 || pro[n] !== pro[sortiert[i - 1]]) platz = i;
+    const anteil = gesamt ? Math.round(pro[n] / gesamt * 100) : 0;
+    const v = verstopfungsText(n);
+    return `<li style="--c:${FARBEN[n]}"><div class="zeile"><span class="platz">${pro[n] ? medaille[platz] : '·'}</span>
+      <span class="nm">${esc(n)}</span><span class="wert">${zahl(pro[n])}</span><span class="proz">${anteil} %</span></div>
+      <div class="balken"><i style="width:${anteil}%"></i></div>
+      <div class="verst${v.lang ? ' lang' : ''}">${esc(v.text)}</div></li>`;
+  }).join('');
+}
+
+function letzterKlick() {
+  try {
+    const m = JSON.parse(speicher.get('aff-kc-letzter') || 'null');
+    if (m && Date.now() - m.ts < UNDO_MINUTEN * 60000) return m;
+  } catch (e) {}
+  return null;
+}
+function renderUndo() {
+  const m = state.jahr === heuteJahr ? letzterKlick() : null;
+  $('#undo').innerHTML = m ? `<div class="undo"><span>Fehlklick? Letzte Meldung: ${nameHtml(m.name)} um ${uhr(m.ts)}</span><button data-a="undo">Zurücknehmen</button></div>` : '';
+}
+
+function renderBest() {
+  const tage = state.tage, karten = [];
+  const heute = dayKey(new Date()), aktuell = state.jahr === heuteJahr;
+  const bis = aktuell ? heute : `${state.jahr}-12-31`;
+  const summeIn = pred => { const w = Object.fromEntries(NAMEN.map(n => [n, 0]));
+    for (const k in tage) if (pred(k)) for (const n of NAMEN) w[n] += Math.max(0, tage[k][n] || 0); return w; };
+  const karte = (titel, sp, wert, gross) => karten.push(`<div class="best${gross ? ' gross' : ''}"><div class="t">${titel}</div>
+    <div class="w">${sp.namen.length ? namenListe(sp.namen) : '<span style="color:var(--muted)">Noch niemand</span>'}</div>
+    <div class="v">${sp.namen.length ? wert : '–'}</div></div>`);
+
+  if (aktuell) {
+    const wt = (new Date().getDay() + 6) % 7, montag = plusTage(heute, -wt);
+    const w = spitze(summeIn(k => k >= montag && k <= heute));
+    karte('Beste Leistung der Woche', w, `${w.wert} KC seit Montag`, true);
+    const mon = heute.slice(0, 7);
+    const mo = spitze(summeIn(k => k.startsWith(mon)));
+    karte('Beste Leistung des Monats', mo, `${mo.wert} KC im ${new Date().toLocaleString('de-DE', { month: 'long' })}`, true);
+  }
+
+  // Tagesrekord
+  let rek = { namen: [], wert: 0 }, rekTag = '';
+  for (const k in tage) for (const n of NAMEN) { const c = tage[k][n] || 0;
+    if (c > rek.wert) { rek = { namen: [n], wert: c }; rekTag = k; } else if (c === rek.wert && c > 0 && !rek.namen.includes(n)) rek.namen.push(n); }
+  karte('Tagesrekord', rek, `${rek.wert} KC an einem Tag${rek.namen.length === 1 ? ' (' + datumKurz(rekTag) + ')' : ''}`);
+
+  // Längste Serie und längste Verstopfung
+  const serie = {}, pause = {};
+  for (const n of NAMEN) {
+    const t = meldetage(tage, n); let best = 0, lauf = 0, gap = 0;
+    t.forEach((k, i) => { lauf = i && diffTage(k, t[i - 1]) === 1 ? lauf + 1 : 1; best = Math.max(best, lauf);
+      if (i) gap = Math.max(gap, diffTage(k, t[i - 1]) - 1); });
+    if (t.length) gap = Math.max(gap, diffTage(bis, t[t.length - 1]));
+    serie[n] = best; pause[n] = gap;
+  }
+  const se = spitze(serie); karte('Längste Serie', se, `${se.wert} ${se.wert === 1 ? 'Tag' : 'Tage'} am Stück`);
+  const pa = spitze(pause); karte('Längste Verstopfung', pa, `${pa.wert} ${pa.wert === 1 ? 'Tag' : 'Tage'} ohne Meldung`);
+
+  if (aktuell) {
+    const grenze = Date.now() - FEED_TAGE * 864e5;
+    const woche = state.feed.filter(m => m.ts >= grenze);
+    if (woche.length) {
+      const frueh = woche.reduce((a, b) => minutenAmTag(b.ts) < minutenAmTag(a.ts) ? b : a);
+      const spaet = woche.reduce((a, b) => minutenAmTag(b.ts) > minutenAmTag(a.ts) ? b : a);
+      karte('Frühaufsteher (7 Tage)', { namen: [frueh.name] }, `schon um ${uhr(frueh.ts)} Uhr`);
+      karte('Nachteule (7 Tage)', { namen: [spaet.name] }, `noch um ${uhr(spaet.ts)} Uhr`);
+    } else {
+      karte('Frühaufsteher (7 Tage)', { namen: [] }, '');
+      karte('Nachteule (7 Tage)', { namen: [] }, '');
+    }
+  }
+
+  // Stärkster Wochentag der Gruppe
+  const proTag = [0, 0, 0, 0, 0, 0, 0];
+  for (const k in tage) { const s = NAMEN.reduce((a, n) => a + Math.max(0, tage[k][n] || 0), 0); proTag[new Date(keyUTC(k)).getUTCDay()] += s; }
+  const maxT = Math.max(...proTag);
+  karten.push(`<div class="best gross"><div class="t">Stärkster Wochentag der Truppe</div>
+    <div class="w">${maxT ? WOCHENTAGE[proTag.indexOf(maxT)] : '<span style="color:var(--muted)">Noch offen</span>'}</div>
+    <div class="v">${maxT ? zahl(maxT) + ' KC insgesamt' : '–'}</div></div>`);
+
+  $('#best').innerHTML = karten.join('');
+}
+
+// ===== Aktionen =====
+let toastTimer;
+function toast(text) {
+  const t = $('#toast'); t.textContent = text; t.classList.add('zeigen');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('zeigen'), 2800);
+}
+
+async function melden(name, knopf) {
+  knopf.classList.remove('puls'); void knopf.offsetWidth; knopf.classList.add('puls');
+  const f = document.createElement('span'); f.className = 'flieg'; f.textContent = '+1'; knopf.appendChild(f);
+  setTimeout(() => f.remove(), 900);
+  navigator.vibrate?.(30);
+
+  // Spruch vorher bestimmen: Hattrick? Comeback nach langer Pause?
+  let lauf = 0; for (const m of state.feed) { if (m.name === name) lauf++; else break; }
+  const t = meldetage(state.tage, name);
+  const pause = t.length ? diffTage(dayKey(new Date()), t[t.length - 1]) : 0;
+  let spruch;
+  if ((lauf + 1) % 3 === 0) spruch = zufall(HATTRICK_SPRUECHE);
+  else if (pause >= 7) spruch = COMEBACK_SPRUCH;
+  else spruch = zufall(SPRUECHE);
+
+  try {
+    const m = await store.melden(name);
+    speicher.set('aff-kc-letzter', JSON.stringify(m));
+    toast(fuell(spruch, { name, tage: pause }));
+    renderUndo();
+  } catch (e) { console.error(e); toast('Das hat nicht geklappt. Bitte nochmal versuchen.'); }
+}
+
+async function undo() {
+  const m = letzterKlick(); if (!m) return;
+  speicher.del('aff-kc-letzter'); renderUndo();
+  try { await store.zuruecknehmen(m); toast(`Zurückgenommen: KC von ${m.name}`); }
+  catch (e) { console.error(e); toast('Zurücknehmen ging nicht mehr.'); }
+}
+
+function mitIch(fn) { if (state.ich) return fn(); nachWahl = fn; $('#dialog').classList.add('offen'); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'melden') melden(b.dataset.n, b);
+  else if (a === 'undo') undo();
+  else if (a === 'ich') { nachWahl = null; $('#dialog').classList.add('offen'); }
+  else if (a === 'jahr') { state.jahr += Number(b.dataset.d); abonniereJahr(); render(); }
+  else if (a === 'kom') { state.offen.has(b.dataset.id) ? state.offen.delete(b.dataset.id) : state.offen.add(b.dataset.id); renderFeed(); }
+  else if (a === 'reakt') mitIch(() => {
+    const m = state.feed.find(x => x.id === b.dataset.id); if (!m) return;
+    const an = !(m.reaktionen[b.dataset.k] || []).includes(state.ich);
+    store.reagieren(m.id, b.dataset.k, state.ich, an).catch(err => { console.error(err); toast('Reaktion ging nicht.'); });
+  });
+  else if (a === 'wahl') {
+    state.ich = b.dataset.n; speicher.set('aff-kc-ich', state.ich);
+    $('#dialog').classList.remove('offen'); render();
+    const fn = nachWahl; nachWahl = null; fn && fn();
+  }
+});
+$('#dialog').addEventListener('click', e => { if (e.target.id === 'dialog') $('#dialog').classList.remove('offen'); });
+document.addEventListener('submit', e => {
+  const form = e.target.closest('form[data-id]'); if (!form) return;
+  e.preventDefault();
+  const input = form.querySelector('input'); const text = input.value.trim(); if (!text) return;
+  mitIch(() => {
+    input.value = '';
+    store.kommentieren(form.dataset.id, state.ich, text.slice(0, 200)).catch(err => { console.error(err); toast('Kommentar ging nicht.'); });
+  });
+});
+
+function abonniereJahr() {
+  abJahr && abJahr(); state.tage = {};
+  abJahr = store.subJahr(state.jahr, tage => { state.tage = tage; renderKC(); renderBest(); });
+}
+
+// App-Symbol für den Home-Bildschirm erzeugen
+function touchIcon() {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 180; const x = c.getContext('2d');
+    x.fillStyle = '#0e0f12'; x.fillRect(0, 0, 180, 180);
+    const g = x.createLinearGradient(0, 40, 0, 140); g.addColorStop(0, '#ffd27a'); g.addColorStop(1, '#e08a2c');
+    x.fillStyle = g; x.font = '900 78px -apple-system, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('KC', 90, 96);
+    $('#touchIcon').href = c.toDataURL('image/png');
+  } catch (e) {}
+}
+
+// ===== Start =====
+(async () => {
+  $('#wahl').innerHTML = NAMEN.map(n => `<button data-a="wahl" data-n="${n}" style="color:${FARBEN[n]}">${esc(n)}</button>`).join('');
+  touchIcon();
+  try {
+    store = FIREBASE_CONFIG ? await firebaseStore(FIREBASE_CONFIG) : demoStore();
+    state.demo = !FIREBASE_CONFIG;
+  } catch (e) {
+    console.error(e); state.fehler = 'Datenbank konnte nicht geladen werden. Vorschau mit Beispieldaten.';
+    store = demoStore(); state.demo = true;
+  }
+  render();
+  store.subFeed(feed => { state.feed = feed; renderFeed(); renderBest(); });
+  abonniereJahr();
+  setInterval(() => { renderUndo(); renderKC(); }, 60000);
+})();
+</script>
+</body>
+</html>
