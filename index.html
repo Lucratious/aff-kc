@@ -78,7 +78,22 @@
   .total .zahl{font-size:56px;font-weight:900;letter-spacing:-2px;line-height:1;
     background:linear-gradient(180deg,#ffd27a,#f5b544 60%,#e08a2c);-webkit-background-clip:text;background-clip:text;color:transparent}
   .total .unter{color:var(--muted);font-size:14px;margin-top:4px}
-  .knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .knoepfe{display:grid;grid-template-columns:1fr;gap:10px}
+  .knopf.gross{padding:22px 10px}
+  .knopf.gross .nm{font-size:22px}
+  .wechsel{display:block;margin:8px auto 0;font-size:12px;color:var(--muted);text-decoration:underline}
+  .wertung{display:flex;gap:14px;margin:6px 0 0 17px;font-size:13px;color:var(--muted)}
+  .bew .zeile{margin:14px 0;text-align:left}
+  .bew .kopf{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted)}
+  .bew .kopf b{color:var(--text);font-size:15px}
+  .bew .skala{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+  .bew .skala button{padding:11px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-weight:800}
+  .bew .skala button.an{background:var(--accent);color:#1a1408;border-color:var(--accent)}
+  .bew .enden{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+  .bew .aktionen{display:flex;gap:8px;margin-top:18px}
+  .bew .aktionen button{flex:1;padding:13px;border-radius:12px;font-weight:800;background:var(--card2);border:1px solid var(--line)}
+  .bew .aktionen button.los{background:var(--accent);color:#1a1408;border-color:var(--accent)}
+  .bew .aktionen button:disabled{opacity:.35;cursor:default}
   .knopf{position:relative;border-radius:16px;padding:18px 10px;background:var(--card2);border:1px solid var(--line);
     text-align:center;transition:transform .08s ease, border-color .2s;overflow:visible}
   .knopf:active{transform:scale(.96)}
@@ -168,6 +183,14 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="dialog" id="bewertung">
+  <div class="box bew">
+    <h3>KC melden</h3>
+    <p id="bewFuer"></p>
+    <div id="bewZeilen"></div>
+    <div class="aktionen"><button data-a="bewAbbruch">Abbrechen</button><button class="los" data-a="bewOk" id="bewOk" disabled>Melden</button></div>
+  </div>
+</div>
 <div class="dialog" id="dialog">
   <div class="box">
     <h3>Wer bist du?</h3>
@@ -228,6 +251,16 @@ const HATTRICK_SPRUECHE = [
   'Drei am Stück! {name} schreibt Geschichte.',
   'Hattrick für {name}! Die Kurve tobt.'
 ];
+const KATEGORIEN = [   // Schlüssel, Name, Symbol, Text bei 1, Text bei 5
+  ['menge', 'Menge', '⚖️', 'Mini', 'XXL'],
+  ['geruch', 'Geruch', '👃', 'Neutral', 'Biowaffe'],
+  ['anstrengung', 'Anstrengung', '💪', 'Flutscht', 'Kraftakt']
+];
+const SPEZIAL_SPRUECHE = {
+  menge: 'XXL! {name} hat geliefert wie ein Großer.',
+  geruch: 'Fenster auf! {name} hat die Biowaffe gezündet.',
+  anstrengung: 'Respekt, {name}. Das war Schwerstarbeit.'
+};
 const COMEBACK_SPRUCH = 'Endlich, {name}! Nach {tage} Tagen ist der Knoten geplatzt.';
 
 // ===== Hilfsfunktionen =====
@@ -283,14 +316,15 @@ async function firebaseStore(cfg) {
       return f.onSnapshot(q, s => cb(s.docs.map(d => {
         const x = d.data({ serverTimestamps: 'estimate' });
         return { id: d.id, name: x.name, tag: x.tag, ts: x.ts ? x.ts.toMillis() : Date.now(),
-                 reaktionen: x.reaktionen || {}, kommentare: x.kommentare || [] };
+                 reaktionen: x.reaktionen || {}, kommentare: x.kommentare || [],
+                 menge: x.menge, geruch: x.geruch, anstrengung: x.anstrengung };
       })), fehler);
     },
-    async melden(name) {
+    async melden(name, werte) {
       const tag = dayKey(new Date());
       const ref = f.doc(f.collection(db, 'meldungen'));
       const b = f.writeBatch(db);
-      b.set(ref, { name, tag, ts: f.serverTimestamp(), reaktionen: {}, kommentare: [] });
+      b.set(ref, { name, tag, ts: f.serverTimestamp(), reaktionen: {}, kommentare: [], ...werte });
       b.set(f.doc(db, 'jahre', tag.slice(0, 4)), { tage: { [tag]: { [name]: f.increment(1) } } }, { merge: true });
       await b.commit();
       return { id: ref.id, name, tag, ts: Date.now() };
@@ -327,14 +361,15 @@ function demoStore() {
       (tage[k] ||= {})[name] = c;
       if (alt <= FEED_TAGE) for (let j = 0; j < c; j++) {
         const t = new Date(d); t.setHours(6 + Math.floor(rnd() * 16), Math.floor(rnd() * 60), 0, 0);
-        feed.push({ id: 'd' + (n++), name, tag: k, ts: t.getTime(), reaktionen: {}, kommentare: [] });
+        feed.push({ id: 'd' + (n++), name, tag: k, ts: t.getTime(), reaktionen: {}, kommentare: [],
+                    menge: 1 + Math.floor(rnd() * 5), geruch: 1 + Math.floor(rnd() * 5), anstrengung: 1 + Math.floor(rnd() * 5) });
       }
     });
   }
   [55, 35, 12].forEach(min => {
     const t = Math.max(new Date(jetzt).setHours(0, 1, 0, 0), Date.now() - min * 60000);
     (tage[heute] ||= {}).Army = (tage[heute].Army || 0) + 1;
-    feed.push({ id: 'd' + (n++), name: 'Army', tag: heute, ts: t, reaktionen: {}, kommentare: [] });
+    feed.push({ id: 'd' + (n++), name: 'Army', tag: heute, ts: t, reaktionen: {}, kommentare: [], menge: 3, geruch: 4, anstrengung: 2 });
   });
   feed.sort((a, b) => b.ts - a.ts);
   feed[0].reaktionen = { feuer: ['Maddog', 'Lucratious'], krone: ['Jackyboy'] };
@@ -349,9 +384,9 @@ function demoStore() {
     subJahr(jahr, cb) { const h = { jahr, cb }; hoerer.jahr.push(h); setTimeout(() => cb(jahr === jetzt.getFullYear() ? kopie() : {}), 0);
       return () => { hoerer.jahr = hoerer.jahr.filter(x => x !== h); }; },
     subFeed(cb) { hoerer.feed.push(cb); setTimeout(() => cb(JSON.parse(JSON.stringify(feed))), 0); return () => {}; },
-    async melden(name) {
+    async melden(name, werte) {
       await warte(); const tag = dayKey(new Date());
-      const m = { id: 'd' + (n++), name, tag, ts: Date.now(), reaktionen: {}, kommentare: [] };
+      const m = { id: 'd' + (n++), name, tag, ts: Date.now(), reaktionen: {}, kommentare: [], ...werte };
       feed.unshift(m); (tage[tag] ||= {})[name] = (tage[tag][name] || 0) + 1;
       sendeJahr(); sendeFeed(); return { id: m.id, name, tag, ts: m.ts };
     },
@@ -442,6 +477,7 @@ function renderFeed() {
         <form data-id="${m.id}"><input data-id="${m.id}" maxlength="200" placeholder="${state.ich ? 'Kommentar als ' + esc(state.ich) + ' …' : 'Kommentar …'}"><button>Senden</button></form></div>` : '';
     html += `<li class="ev"><div class="ev-main"><span class="dot" style="background:${FARBEN[m.name]}"></span>
       <span>${nameHtml(m.name)} hat einen KC gemeldet</span><span class="zeit">${uhr(m.ts)}</span></div>
+      ${m.menge ? `<div class="wertung">${KATEGORIEN.map(([k, nm, sym]) => `<span title="${nm}">${sym} ${m[k]}</span>`).join('')}</div>` : ''}
       <div class="ev-akt">${reakt}<button class="chip${offen ? ' an' : ''}" data-a="kom" data-id="${m.id}">💬${m.kommentare.length ? `<span class="n">${m.kommentare.length}</span>` : ''}</button></div>${kom}</li>`;
   }
   el.innerHTML = html;
@@ -461,11 +497,12 @@ function verstopfungsText(name) {
 function renderKC() {
   const { pro, gesamt } = summen(state.tage);
   $('#total').textContent = zahl(gesamt);
-  const ue = Object.values(UEBERTRAG[state.jahr] || {}).reduce((a, b) => a + b.anzahl, 0);
-  $('#totalUnter').textContent = `KC im Jahr ${state.jahr}` + (ue ? ` · inkl. ${zahl(ue)} Übertrag` : '');
+  $('#totalUnter').textContent = `KC im Jahr ${state.jahr}`;
   const aktuell = state.jahr === heuteJahr;
-  $('#knoepfe').innerHTML = aktuell ? NAMEN.map(n =>
-    `<button class="knopf" style="--c:${FARBEN[n]}" data-a="melden" data-n="${n}"><span class="nm">${esc(n)}</span><span class="plus">+1 KC melden</span></button>`).join('')
+  $('#knoepfe').innerHTML = aktuell ? (state.ich
+    ? `<div><button class="knopf gross" style="--c:${FARBEN[state.ich]};width:100%" data-a="melden"><span class="nm">KC melden</span><span class="plus">als ${esc(state.ich)}</span></button>
+       <button class="wechsel" data-a="ich">Nicht ${esc(state.ich)}? Wechseln</button></div>`
+    : `<button class="knopf gross" style="--c:var(--accent)" data-a="melden"><span class="nm">KC melden</span><span class="plus">Beim ersten Mal wählst du deinen Namen</span></button>`)
     : '<div class="leer" style="grid-column:1/-1">Archiv. Melden geht nur im aktuellen Jahr.</div>';
   renderUndo();
   const sortiert = [...NAMEN].sort((a, b) => pro[b] - pro[a]);
@@ -545,6 +582,19 @@ function renderBest() {
     }
   }
 
+  // Wertungs-Awards der letzten 7 Tage (Durchschnitt pro Person)
+  if (aktuell) {
+    const grenze = Date.now() - FEED_TAGE * 864e5;
+    const bewertet = state.feed.filter(m => m.ts >= grenze && m.menge);
+    const titel = { menge: 'Schwergewicht der Woche', geruch: 'Duftmarke der Woche', anstrengung: 'Kraftpaket der Woche' };
+    for (const [k, nm, sym] of KATEGORIEN) {
+      const schnitt = {};
+      for (const n of NAMEN) { const l = bewertet.filter(m => m.name === n); if (l.length) schnitt[n] = Math.round(l.reduce((a, m) => a + m[k], 0) / l.length * 10) / 10; }
+      const sp = spitze(schnitt);
+      karte(`${sym} ${titel[k]}`, sp, `Ø ${String(sp.wert).replace('.', ',')} von 5 bei ${nm}`);
+    }
+  }
+
   // Stärkster Wochentag der Gruppe
   const proTag = [0, 0, 0, 0, 0, 0, 0];
   for (const k in tage) { const s = NAMEN.reduce((a, n) => a + Math.max(0, tage[k][n] || 0), 0); proTag[new Date(keyUTC(k)).getUTCDay()] += s; }
@@ -563,7 +613,22 @@ function toast(text) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('zeigen'), 2800);
 }
 
-async function melden(name, knopf) {
+let bewWerte = {};
+function oeffneBewertung() {
+  bewWerte = {};
+  $('#bewFuer').textContent = `als ${state.ich} · einmal pro Zeile antippen`;
+  zeichneBewertung();
+  $('#bewertung').classList.add('offen');
+}
+function zeichneBewertung() {
+  $('#bewZeilen').innerHTML = KATEGORIEN.map(([k, nm, sym, lo, hi]) => `<div class="zeile">
+    <div class="kopf"><b>${sym} ${nm}</b><span>${bewWerte[k] ? bewWerte[k] + ' von 5' : ''}</span></div>
+    <div class="skala">${[1, 2, 3, 4, 5].map(i => `<button data-a="bewWert" data-k="${k}" data-v="${i}" class="${bewWerte[k] === i ? 'an' : ''}">${i}</button>`).join('')}</div>
+    <div class="enden"><span>${lo}</span><span>${hi}</span></div></div>`).join('');
+  $('#bewOk').disabled = KATEGORIEN.some(([k]) => !bewWerte[k]);
+}
+
+async function melden(name, knopf, werte) {
   knopf.classList.remove('puls'); void knopf.offsetWidth; knopf.classList.add('puls');
   const f = document.createElement('span'); f.className = 'flieg'; f.textContent = '+1'; knopf.appendChild(f);
   setTimeout(() => f.remove(), 900);
@@ -576,10 +641,13 @@ async function melden(name, knopf) {
   let spruch;
   if ((lauf + 1) % 3 === 0) spruch = zufall(HATTRICK_SPRUECHE);
   else if (pause >= 7) spruch = COMEBACK_SPRUCH;
-  else spruch = zufall(SPRUECHE);
+  else {
+    const fuenfer = KATEGORIEN.map(([k]) => k).filter(k => werte[k] === 5);
+    spruch = fuenfer.length ? SPEZIAL_SPRUECHE[zufall(fuenfer)] : zufall(SPRUECHE);
+  }
 
   try {
-    const m = await store.melden(name);
+    const m = await store.melden(name, werte);
     speicher.set('aff-kc-letzter', JSON.stringify(m));
     toast(fuell(spruch, { name, tage: pause }));
     renderUndo();
@@ -598,7 +666,15 @@ function mitIch(fn) { if (state.ich) return fn(); nachWahl = fn; $('#dialog').cl
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a;
-  if (a === 'melden') melden(b.dataset.n, b);
+  if (a === 'melden') mitIch(oeffneBewertung);
+  else if (a === 'bewWert') { bewWerte[b.dataset.k] = Number(b.dataset.v); zeichneBewertung(); }
+  else if (a === 'bewAbbruch') $('#bewertung').classList.remove('offen');
+  else if (a === 'bewOk') {
+    if (b.disabled) return;
+    $('#bewertung').classList.remove('offen');
+    const knopf = document.querySelector('[data-a="melden"]');
+    melden(state.ich, knopf, { ...bewWerte });
+  }
   else if (a === 'undo') undo();
   else if (a === 'ich') { nachWahl = null; $('#dialog').classList.add('offen'); }
   else if (a === 'jahr') { state.jahr += Number(b.dataset.d); abonniereJahr(); render(); }
@@ -615,6 +691,7 @@ document.addEventListener('click', e => {
   }
 });
 $('#dialog').addEventListener('click', e => { if (e.target.id === 'dialog') $('#dialog').classList.remove('offen'); });
+$('#bewertung').addEventListener('click', e => { if (e.target.id === 'bewertung') $('#bewertung').classList.remove('offen'); });
 document.addEventListener('submit', e => {
   const form = e.target.closest('form[data-id]'); if (!form) return;
   e.preventDefault();
